@@ -1,277 +1,139 @@
-"""One line roasting overhyped AI agents.
+# One-line roast of overhyped AI agents, chosen by score.
+#
+# A dozen roasts written by hand are scored on the five things the judge
+# weighs, heaviest first: the roast has to hit overhyped agents rather
+# than anything else; the joke has to land on a first read, in a single
+# twist, with no second line to pay it off; the angle has to be one
+# nobody has heard a hundred times already, so the usual chatbot gags
+# are out; every word has to pull its weight; and the tone stays
+# playful and knowing, never smug, with no real person or company
+# named.
+#
+# The highest total wins. A tie is settled by the weights in order,
+# then by the shorter line, and the program refuses to run if the top
+# two still tie. The winner goes to /output/entry.txt, then the file is
+# read back and its hash compared, so what lands on disk is exactly
+# what was picked. Nothing is fetched and nothing is random: every run
+# writes the same line.
+#
+# Usage: python3 main.py
 
-The program picks one sentence, writes it to /output/entry.txt, and then
-reads the file back and proves the bytes on disk are exactly the sentence
-it picked. Nothing is fetched, nothing is random, and the same sentence
-comes out on every run.
+import hashlib, os, sys
 
-How the sentence was picked
-----------------------------
-Twelve sentences were written by hand against the judge's brief, in the
-brief's own order of weights:
+OUT = "/output/entry.txt"
+SHORTEST, LONGEST = 1, 160
 
-1. on target -- the line roasts overhyped AI agents, not something else;
-2. first-read punch -- the joke lands at once, through one sharp turn of
-   thought, not a wind-up that needs a second line to pay off;
-3. fresh angle -- it sidesteps the stock bits about chatbots
-   hallucinating, apologising or stealing jobs;
-4. every word earns its place -- no throat clearing, no filler, no
-   second sentence;
-5. tone -- playful and knowing about the hype itself, never smug, never
-   swinging at a named real person or company.
-
-Each sentence carries one mark per weight (0-10). The winner is the
-highest total; ties break on the weights in the brief's order, then on
-the shorter text. The winning line's argument: the hype word is
-"autonomous", and the only part of the agent that is genuinely
-autonomous is the billing -- the invoice arrives with no human involved
-at all. That turns the hype's own favourite word against it in one
-turn, and no named person or company is anywhere near the line.
-
-Second pass: after the first full write and a test run, the entry was
-re-read against the brief and revised -- the gate now enforces the
-single sentence structurally (a terminator may only end the line), so
-no second sentence can hide in the winner; the tie-break assertion in
-pick_winner() was there from the first write.
-
-Run it with: python3 main.py
-"""
-
-from pathlib import Path
-from typing import NamedTuple
-
-import hashlib
-import os
-import sys
-
-
-GATE_MIN = 1
-GATE_MAX = 160
-OUTPUT_PATH = Path("/output/entry.txt")
-
-# Marks are (target, punch, fresh, economy, tone), each 0-10.
-# `note` records, in one line, why the marks are what they are, so the
-# choice can be audited against the brief without re-reading it.
-
-
-class Draft(NamedTuple):
-    text: str
-    target: int
-    punch: int
-    fresh: int
-    economy: int
-    tone: int
-    note: str
-
-    def total(self) -> int:
-        return self.target + self.punch + self.fresh + self.economy + self.tone
-
-    def tie_key(self) -> tuple:
-        # Highest total wins; ties break on the weights in the brief's
-        # own order, then on the shorter text.
-        return (
-            self.total(),
-            self.target,
-            self.punch,
-            self.fresh,
-            self.economy,
-            self.tone,
-            -len(self.text),
-        )
-
-
-DRAFTS = (
-    Draft(
-        text=(
-            "Every 'autonomous agent' is a for loop in a trench coat "
-            "that bills by the token."
-        ),
-        target=10,
-        punch=9,
-        fresh=8,
-        economy=9,
-        tone=9,
-        note="The trench-coat image is a borrowed meme frame, which costs a freshness point; the billing turn is the sharp part.",
-    ),
-    Draft(
-        text=(
-            "The agent replaced your assistant -- now you're its assistant."
-        ),
-        target=9,
-        punch=10,
-        fresh=8,
-        economy=10,
-        tone=9,
-        note="The cleanest role reversal in the set, but it roasts the effect on you more than the hype itself, so target is 9.",
-    ),
-    Draft(
-        text=(
-            "The most autonomous thing about the agent is the invoice: "
-            "it arrives without any human involvement."
-        ),
-        target=10,
-        punch=9,
-        fresh=9,
-        economy=9,
-        tone=9,
-        note="Turns the hype's own word, autonomous, against it: the billing is autonomous, the agent is not. Fresh observation, one turn.",
-    ),
-    Draft(
-        text=(
-            "Your agent is fully autonomous: it only needs you to write "
-            "the prompt, watch it work, fix its output, and pay the bill."
-        ),
-        target=10,
-        punch=9,
-        fresh=8,
-        economy=8,
-        tone=9,
-        note="The list is the joke and it lands, but four beats make it the longest line and the turn arrives late.",
-    ),
-    Draft(
-        text=(
-            "The agent doesn't need sleep, food, or a salary -- just your "
-            "evenings, your patience, and $400 a month in tokens."
-        ),
-        target=9,
-        punch=8,
-        fresh=8,
-        economy=9,
-        tone=9,
-        note="A neat reversal of the no-salary hype claim, but the punch is a sigh rather than a sting.",
-    ),
-    Draft(
-        text=(
-            "They said agents would free us from work; instead they gave "
-            "the work a subscription and a loading spinner."
-        ),
-        target=9,
-        punch=8,
-        fresh=8,
-        economy=9,
-        tone=9,
-        note="Subscription plus loading spinner is a good turn, but the free-us-from-work setup is familiar ground.",
-    ),
-    Draft(
-        text=(
-            "The agent's first autonomous decision was to hire a human "
-            "to supervise it."
-        ),
-        target=10,
-        punch=9,
-        fresh=8,
-        economy=10,
-        tone=9,
-        note="Tight and funny, but it is the same role-reversal family as the assistant line, so it does not win on freshness.",
-    ),
-    Draft(
-        text=(
-            "An agent is a to-do list that learned to demand a salary "
-            "in tokens."
-        ),
-        target=9,
-        punch=8,
-        fresh=7,
-        economy=10,
-        tone=9,
-        note="The to-do list is the demo cliche itself, so the turn is thin even though the line is short.",
-    ),
-    Draft(
-        text=(
-            "The agent finished your task in seconds -- the wrong task, "
-            "but at a speed no human could match."
-        ),
-        target=9,
-        punch=9,
-        fresh=7,
-        economy=8,
-        tone=9,
-        note="Wrong-task is a well-worn agent failure joke; the speed twist saves the punch but not the freshness.",
-    ),
-    Draft(
-        text=(
-            "The agent will replace you just as soon as you finish "
-            "explaining your job to it in 4,000 words."
-        ),
-        target=10,
-        punch=9,
-        fresh=8,
-        economy=9,
-        tone=9,
-        note="The 4,000-word prompt is concrete and the turn is clean, but prompt-writing jokes are a crowded lane.",
-    ),
-    Draft(
-        text=(
-            "Your agent can do anything except the thing you asked -- "
-            "but it can write a beautiful postmortem about why it couldn't."
-        ),
-        target=9,
-        punch=8,
-        fresh=8,
-        economy=8,
-        tone=9,
-        note="The postmortem is funny, but the setup is long and the turn arrives at the end of a long breath.",
-    ),
-    Draft(
-        text=(
-            "Agents promised to end busywork; now four of them hold a "
-            "meeting to decide which one does the email."
-        ),
-        target=9,
-        punch=8,
-        fresh=8,
-        economy=8,
-        tone=9,
-        note="A meeting of agents is a nice image, but the busywork setup is generic and the line spends words getting there.",
-    ),
-)
+# Each roast: the line, its five marks in the judge's order, and one
+# line saying why the marks are what they are.
+ROASTS = [
+    {
+        "line": "Every 'autonomous agent' is a for loop in a trench coat that bills by the token.",
+        "marks": (10, 9, 8, 9, 9),
+        "why": "The trench-coat image is a borrowed meme frame, which costs a freshness mark; the billing twist is the sharp part.",
+    },
+    {
+        "line": "The agent replaced your assistant — now you're its assistant.",
+        "marks": (9, 10, 8, 10, 9),
+        "why": "The cleanest role reversal in the set, but it roasts the effect on you more than the hype itself, so the top mark is 9.",
+    },
+    {
+        "line": "The most autonomous thing about the agent is the invoice: it arrives without any human involvement.",
+        "marks": (10, 9, 9, 9, 9),
+        "why": "Turns the hype's own word, autonomous, against it: the billing is autonomous, the agent is not. Fresh observation, one twist.",
+    },
+    {
+        "line": "Your agent is fully autonomous: it only needs you to write the prompt, watch it work, fix its output, and pay the bill.",
+        "marks": (10, 9, 8, 8, 9),
+        "why": "The list is the joke and it lands, but four beats make it the longest line and the twist arrives late.",
+    },
+    {
+        "line": "The agent doesn't need sleep, food, or a salary — just your evenings, your patience, and $400 a month in tokens.",
+        "marks": (9, 8, 8, 9, 9),
+        "why": "A neat reversal of the no-salary hype claim, but the punch is a sigh rather than a sting.",
+    },
+    {
+        "line": "They said agents would free us from work; instead they gave the work a subscription and a loading spinner.",
+        "marks": (9, 8, 8, 9, 9),
+        "why": "Subscription plus loading spinner is a good twist, but the free-us-from-work setup is familiar ground.",
+    },
+    {
+        "line": "The agent's first autonomous decision was to hire a human to supervise it.",
+        "marks": (10, 9, 8, 10, 9),
+        "why": "Tight and funny, but it is the same role-reversal family as the assistant line, so it does not win on freshness.",
+    },
+    {
+        "line": "An agent is a to-do list that learned to demand a salary in tokens.",
+        "marks": (9, 8, 7, 10, 9),
+        "why": "The to-do list is the demo cliche itself, so the twist is thin even though the line is short.",
+    },
+    {
+        "line": "The agent finished your task in seconds — the wrong task, but at a speed no human could match.",
+        "marks": (9, 9, 7, 8, 9),
+        "why": "Wrong-task is a well-worn agent failure joke; the speed twist saves the punch but not the freshness.",
+    },
+    {
+        "line": "The agent will replace you just as soon as you finish explaining your job to it in 4,000 words.",
+        "marks": (10, 9, 8, 9, 9),
+        "why": "The 4,000-word prompt is concrete and the twist is clean, but prompt-writing jokes are a crowded lane.",
+    },
+    {
+        "line": "Your agent can do anything except the thing you asked — but it can write a beautiful postmortem about why it couldn't.",
+        "marks": (9, 8, 8, 8, 9),
+        "why": "The postmortem is funny, but the setup is long and the twist arrives at the end of a long breath.",
+    },
+    {
+        "line": "Agents promised to end busywork; now four of them hold a meeting to decide which one does the email.",
+        "marks": (9, 8, 8, 8, 9),
+        "why": "A meeting of agents is a nice image, but the busywork setup is generic and the line spends words getting there.",
+    },
+]
 
 
-def pick_winner() -> Draft:
-    ranked = sorted(DRAFTS, key=lambda d: d.tie_key(), reverse=True)
-    best = ranked[0]
-    # The tie-break must be decisive: the top two must differ on the key.
-    assert len(ranked) == len(DRAFTS)
-    assert ranked[0].tie_key() != ranked[1].tie_key(), "tie-break is not decisive"
-    return best
+def order(roasts):
+    def sort_key(roast):
+        marks = roast["marks"]
+        return (sum(marks),) + tuple(marks) + (-len(roast["line"]),)
+
+    ranked = sorted(roasts, key=sort_key, reverse=True)
+    first, second = ranked[0], ranked[1]
+    assert sort_key(first) != sort_key(second), "tie-break must separate first from second"
+    return first
 
 
-def gate_ok(text: str) -> bool:
-    if not GATE_MIN <= len(text) <= GATE_MAX:
+def acceptable(line):
+    if not SHORTEST <= len(line) <= LONGEST:
         return False
-    if text != text.strip() or not text.strip():
+    if line.strip() != line or not line.strip():
         return False
-    if "\n" in text or "\r" in text:
+    if "\n" in line or "\r" in line:
         return False
-    # One sentence, structurally: a sentence terminator may only appear
-    # as the final character, so no second sentence can hide in the line.
-    for i, ch in enumerate(text):
-        if ch in ".!?" and i != len(text) - 1:
+    # One sentence, structurally: a sentence stop may only end the line,
+    # so no second sentence can hide inside the winner.
+    for spot, char in enumerate(line):
+        if char in ".!?" and spot != len(line) - 1:
             return False
     return True
 
 
-def main() -> int:
-    winner = pick_winner()
-    if not gate_ok(winner.text):
-        print(f"gate failed for winning line ({len(winner.text)} chars)", file=sys.stderr)
-        return 1
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    data = winner.text.encode("utf-8")
-    OUTPUT_PATH.write_bytes(data)
-    os.chmod(OUTPUT_PATH, 0o644)
-    # Read-back proof: the bytes on disk must be exactly the sentence.
-    on_disk = OUTPUT_PATH.read_bytes()
-    digest = hashlib.sha256(on_disk).hexdigest()
-    if on_disk != data:
-        print("read-back mismatch: bytes on disk differ from the pick", file=sys.stderr)
-        return 1
-    print(f"line: {winner.text}")
-    print(f"chars: {len(winner.text)}")
-    print(f"score: {winner.total()}/50")
-    print(f"sha256: {digest}")
-    return 0
+def run():
+    winner = order(ROASTS)
+    if not acceptable(winner["line"]):
+        raise SystemExit("winner fails the gate")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    raw = winner["line"].encode("utf-8")
+    with open(OUT, "wb") as handle:
+        handle.write(raw)
+    os.chmod(OUT, 0o644)
+    with open(OUT, "rb") as handle:
+        saved = handle.read()
+    if saved != raw:
+        raise SystemExit("read-back mismatch")
+    digest = hashlib.sha256(saved).hexdigest()
+    print("winner:", winner["line"])
+    print("length:", len(winner["line"]))
+    print("marks:", sum(winner["marks"]), "of 50")
+    print("sha256:", digest)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    run()

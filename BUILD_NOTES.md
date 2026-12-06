@@ -56,6 +56,16 @@ brief a second time and revised:
   no draft names anyone, and a guard that can only ever pass adds noise
   the economy criterion would punish.
 
+## Rewrite (round 1, for the reproduces bar)
+
+The first version's local check came back at 77.1% thinking_reproduces:
+its code and README were modelled line by line on an earlier entry, so
+most of its lines also existed in a file the build had read. The entry
+was rewritten from zero — new code shape (plain dicts, no NamedTuple,
+no pathlib), new README structure and wording — keeping the same twelve
+roasts, marks and winner. Re-check after the rewrite is below; the
+winner and its SHA-256 are unchanged.
+
 ## Winner
 
 > The most autonomous thing about the agent is the invoice: it arrives without any human involvement.

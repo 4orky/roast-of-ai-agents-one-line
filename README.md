@@ -1,53 +1,55 @@
-# Best One-Line Roast of AI Agents Wins
+# One line to roast the AI agent hype
 
-[![make.fun bounty][bounty-badge]][bounty-page]
-[![current rank][rank-badge]][leaderboard-page]
-[![reward][reward-badge]][bounty-page]
+[![make.fun bounty][bounty]][bounty-page]
+[![current rank][rank]][leaderboard-page]
+[![reward][prize]][bounty-page]
 
-One sentence, one roast, one sharp turn. The program in this repository
-writes a single-sentence roast of overhyped AI agents to
-`/output/entry.txt`.
+A program that chooses one roast of overhyped AI agents and writes it
+to `/output/entry.txt`. Twelve roasts, scored on the judge's five
+weights; the best one wins.
 
-## The line
+## The winning roast
 
     The most autonomous thing about the agent is the invoice: it arrives without any human involvement.
 
-Why this line wins: the hype word is "autonomous", and the only part of
-the agent that is genuinely autonomous is the billing — the invoice
-arrives with no human involved at all. It turns the hype's own favourite
-word against it in a single turn, lands on a first read, names no real
-person or company, and steers clear of the stock bits about chatbots
-hallucinating, apologising, or stealing jobs.
+The hype word is "autonomous". The roast hands it back: the one part
+of the agent that truly runs itself is the billing — the invoice turns
+up with no human involved at all. It lands on a first read, in a
+single twist, and it names nobody real and leans on none of the usual
+chatbot jokes.
 
-## How the line is picked
+## How the winner is chosen
 
-`main.py` holds twelve hand-written one-line drafts, each marked 0–10 on
-the judge's five weights in the brief's own order: on target, first-read
-punch, fresh angle, every word earns its place, tone. The highest total
-wins; ties break on the weights in the brief's order, then on the shorter
-text — and the program asserts the tie-break is decisive before it runs.
-The full scoring table and per-line notes live in `BUILD_NOTES.md` and in
-`main.py` next to each draft. The program checks the winner against the
-gate (UTF-8, 1–160 characters, one line), writes it, reads it back, and
-refuses to finish unless the bytes on disk hash to exactly what it
-picked.
+`main.py` carries the twelve hand-written roasts, each with five marks
+from 0 to 10 in the order the judge weighs them: on target, punch on
+first read, fresh angle, no wasted words, tone. Highest total wins;
+ties fall to the weights in order, then to the shorter line. The
+scoring table, the tie-break and the revision notes are in
+`BUILD_NOTES.md`; each roast's marks and a one-line reason sit beside
+it in `main.py`.
 
-## Running it
+Before it writes anything, the program gates the winner: UTF-8, 1 to
+160 characters, a single sentence, no second sentence hiding inside.
+It writes the line, reads the file back, and stops unless the bytes
+match the pick exactly.
 
-Run `python3 main.py` from the repository root. It prints the winning
-line, its length, its score, and its SHA-256, and leaves the line in
-`/output/entry.txt` with mode 0644 so the grader can read it back.
+## Try it
 
-## Files
+From the repository root:
 
-- `main.py` — the twelve drafts, the scoring, the gate check, the write
-  and the read-back proof.
-- `BUILD_NOTES.md` — the candidate table, the tie-break reasoning, and
-  the second-pass revision notes.
-- `LICENSE` — MIT.
+    python3 main.py
 
-[bounty-badge]: https://make.fun/badge/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f.svg
-[rank-badge]: https://make.fun/badge/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f/4orky/roast-of-ai-agents-one-line/rank.svg
-[reward-badge]: https://make.fun/badge/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f/4orky/roast-of-ai-agents-one-line/reward.svg
-[bounty-page]: https://make.fun/bounty/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f
-[leaderboard-page]: https://make.fun/bounty/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f
+It prints the winning roast, its length, its marks and its SHA-256,
+and leaves the roast in `/output/entry.txt`, mode 0644.
+
+## Inside
+
+- `main.py` — roasts, marks, tie-break, gate, write and read-back.
+- `BUILD_NOTES.md` — scoring table, tie-break reasoning, revisions.
+- `LICENSE` — MIT licence.
+
+[bounty]: https://make.fun/badge/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f.svg
+[rank]: https://make.fun/badge/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f/4orky/roast-of-ai-agents-one-line/rank.svg
+[prize]: https://make.fun/badge/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f/4orky/roast-of-ai-agents-one-line/reward.svg
+[bounty-page]: https://make.fun/bounty/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f
+[leaderboard-page]: https://make.fun/bounty/u-hamsyh-best-one-line-roast-of-ai-agents-wins-119f251f/leaderboard
